@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Finance AI</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <!-- 🎇 Animated Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="container">
+
+        <a href="/logout">
+            <button class="logout">Logout</button>
+        </a>
+
+        <!-- 🔹 SIDEBAR -->
+        <div class="sidebar">
+            <h1 class="brand-title" style="font-size: 26px; text-align: center; margin-bottom: 30px;">FundFlow AI</h1>
+            <ul id="menu">
+                <li onclick="showSection('form', this)">Add Expense</li>
+                <li onclick="showSection('table', this)">Transactions</li>
+                <li onclick="showSection('pie', this)">Pie Chart</li>
+                <li onclick="showSection('line', this)">Line Chart</li>
+                <li onclick="showSection('insights', this)">Insights</li>
+                
+                <!-- ✅ ADDED -->
+                <li onclick="showSection('monthly', this)">Monthly Total</li>
+            </ul>
+        </div>
+
+        <!-- 🔹 CONTENT -->
+        <div class="content">
+
+            <h2 style="text-align:center; margin-bottom: 20px;">
+                💰 This Month Spending: ₹{{ current_month_total }}
+            </h2>
+
+            <!-- ADD FORM -->
+            <div id="form" class="section">
+                <h2>Add Expense</h2>
+                <form method="POST" action="/add">
+                    <input type="date" name="date" required>
+                    <input type="text" name="desc" placeholder="Description" required>
+                    <input type="number" name="amount" required>
+                    <button type="submit">Add</button>
+                </form>
+            </div>
+
+            <!-- TABLE -->
+            <div id="table" class="section" style="display:none;">
+                <h2>All Transactions</h2>
+                <table border="1">
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Category</th>
+                    </tr>
+
+                    {% for row in data %}
+                    <tr>
+                        <td>{{ row[1] }}</td>
+                        <td>{{ row[2] }}</td>
+                        <td>{{ row[3] }}</td>
+                        <td>{{ row[4] }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <!-- PIE -->
+            <div id="pie" class="section" style="display:none;">
+                <h2>Category Spending</h2>
+                <img src="/static/pie_chart.png" width="400">
+            </div>
+
+            <!-- LINE -->
+            <div id="line" class="section" style="display:none;">
+                <h2>Monthly Trend</h2>
+                <img src="/static/line_chart.png" width="400">
+            </div>
+
+            <!-- INSIGHTS -->
+            <div id="insights" class="section" style="display:none;">
+                <h2>Smart Insights</h2>
+                <ul>
+                    {% for item in insights %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- ✅ NEW MONTHLY SECTION -->
+            <div id="monthly" class="section" style="display:none;">
+                <h2>Monthly Expense Viewer</h2>
+
+                <input type="month" id="monthInput">
+                <button onclick="getMonthlyTotal()">Check</button>
+
+                <h3 id="monthlyResult"></h3>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- 🔥 JAVASCRIPT -->
+    <script>
+        function showSection(sectionId, element) {
+            let sections = document.getElementsByClassName("section");
+            let menuItems = document.querySelectorAll("#menu li");
+
+            // Hide all sections
+            for (let i = 0; i < sections.length; i++) {
+                sections[i].classList.remove("active");
+                sections[i].style.display = "none";
+            }
+
+            // Remove active menu
+            menuItems.forEach(item => item.classList.remove("active"));
+
+            // Show selected section
+            let selected = document.getElementById(sectionId);
+            selected.style.display = "block";
+
+            setTimeout(() => {
+                selected.classList.add("active");
+            }, 10);
+
+            // Highlight active menu
+            element.classList.add("active");
+        }
+
+        // ✅ NEW FUNCTION
+        function getMonthlyTotal() {
+            let month = document.getElementById("monthInput").value;
+
+            if (!month) {
+                document.getElementById("monthlyResult").innerText = "Please select a month";
+                return;
+            }
+
+            fetch("/monthly_total", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: "month=" + month
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("monthlyResult").innerText =
+                    `Total spending for ${data.month}: ₹${data.total}`;
+            });
+        }
+
+        // Default load
+        window.onload = function () {
+            let firstMenu = document.querySelector("#menu li");
+            showSection('form', firstMenu);
+        }
+    </script>
+
+</body>
+
+</html>

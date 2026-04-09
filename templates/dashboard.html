@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    
+
+    <!-- 🎇 Animated Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="container">
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h1 class="brand-title" style="font-size: 26px; text-align: center; margin-bottom: 30px;">FundFlow AI</h1>
+            <ul>
+                <li>Pie Chart</li>
+                <li>Line Chart</li>
+                <li>Insights</li>
+            </ul>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+
+            <!-- Pie Chart -->
+            <div class="section">
+                <h2>Category Spending</h2>
+                <img src="/static/pie_chart.png" width="400">
+            </div>
+
+            <!-- Line Chart -->
+            <div class="section">
+                <h2>Monthly Trend</h2>
+                <img src="/static/line_chart.png" width="400">
+            </div>
+
+            <!-- Insights -->
+            <div class="section">
+                <h2>Smart Insights</h2>
+                <ul>
+                    {% for item in insights %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+        </div>
+
+    </div>
+
+    <br>
+    <a href="/">Back to Home</a>
+
+</body>
+
+</html>
